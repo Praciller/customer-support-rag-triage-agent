@@ -40,6 +40,30 @@ demonstrate independent deployment completion and cannot predict cutover duratio
 The public API OpenAPI document advertises version 1.0.0 and its legacy
 grounding fields. Static-site rollback and native-service rollback are separate.
 
+## Live recheck on November 22, 2026
+
+The November 18 table above is historical. A fresh Render control-plane check
+and anonymous HTTP smoke on November 22 confirmed that the current pair is
+still the v1 baseline:
+
+| Service | Current live SHA | Auto Deploy | Preview deployments |
+| --- | --- | --- | --- |
+| API `srv-d8m34d6q1p3s73fpkcgg` | `00e2900d8deb6ead82fabdcb2485c93ebb25a9ff` | On Commit | Off |
+| Frontend `srv-d8m34q6gvqtc73ck13qg` | `00e2900d8deb6ead82fabdcb2485c93ebb25a9ff` | On Commit | Off |
+
+The frontend root returned HTTP 200. The anonymous API `/ready` returned HTTP
+200 with `demo_mode=true`, Qdrant ready, and all 27 synthetic fixture records
+indexed. The live OpenAPI document reports version `1.0.0`; its
+`TriageResponse` still exposes the v1 `grounded` and `grounding_score` fields,
+and has no `policy_status` field. No live triage POST was sent during this
+recheck.
+
+PR #121 is still open at `ce3f00b7b3b0dce4cc895db951c7a4c2d77d05e6`. Both
+latest exact-head CI runs passed all five jobs. This confirms that the current
+demo is reachable and healthy on v1, while the proposed v2 contract is not in
+Production. Do not merge or deploy the v2 candidate until the owner approves
+the coordinated release and rollback sequence below.
+
 ## Consumer inventory and migration contract
 
 | Consumer | v1 backend | v2 backend without bridge | Candidate bridge |
