@@ -2,10 +2,11 @@
 
 ## Approval gate
 
-This plan changes the existing Render services only after owner approval. The candidate
-is based on PR #121 head `8597655c110b16588ca0236e3c0ed5091597fdbc`.
-The compatibility changes require a new approved commit, exact-head CI and post-merge CI.
-No deployment has been performed for this plan.
+The owner has authorized proceeding with the recommended v2 repair and release sequence.
+The candidate is PR #121; take its exact current head SHA from GitHub immediately
+before each release step. No Render settings or production deployments have
+been changed. The two services still need to be frozen and released in sequence
+as described below.
 
 ## Candidate dependency audit
 
@@ -19,10 +20,13 @@ On November 19, `npm ci` and the full `npm audit --audit-level=low` passed on th
 The full audit exited 0 and reported zero vulnerabilities. The candidate
 preserves the dependency manifests and lockfiles.
 
-[GitHub CI run #44126491185](https://github.com/Praciller/customer-support-rag-triage-agent/actions/runs/44126491185)
-passed all five jobs for the existing PR head. The 17-file candidate was
-verified locally. Its future commit still requires the full audit, exact-head
-CI, owner approvals, and post-merge CI before the coordinated Render release.
+The prior exact PR head `b6d383c` passed all five jobs in both
+[run #45039643637](https://github.com/Praciller/customer-support-rag-triage-agent/actions/runs/45039643637)
+and [run #45039639218](https://github.com/Praciller/customer-support-rag-triage-agent/actions/runs/45039639218):
+backend, frontend, browser, Docker smoke, and Space ONNX smoke. The evidence
+refresh in this PR must also pass CI on its own exact head before merge. The
+older November 19 local 17-file audit remains historical evidence; it is not
+evidence about Render's installed runtime.
 
 ## Observed Render state on November 18, 2026
 
@@ -46,23 +50,38 @@ The November 18 table above is historical. A fresh Render control-plane check
 and anonymous HTTP smoke on November 22 confirmed that the current pair is
 still the v1 baseline:
 
-| Service | Current live SHA | Auto Deploy | Preview deployments |
-| --- | --- | --- | --- |
-| API `srv-d8m34d6q1p3s73fpkcgg` | `00e2900d8deb6ead82fabdcb2485c93ebb25a9ff` | On Commit | Off |
-| Frontend `srv-d8m34q6gvqtc73ck13qg` | `00e2900d8deb6ead82fabdcb2485c93ebb25a9ff` | On Commit | Off |
+| Service | Live deploy | Current live SHA | Auto Deploy | Preview deployments |
+| --- | --- | --- | --- | --- |
+| API `srv-d8m34d6q1p3s73fpkcgg` | `dep-dbivuarbc2fs73ctmgtg` | `00e2900d8deb6ead82fabdcb2485c93ebb25a9ff` | On Commit | Off |
+| Frontend `srv-d8m34q6gvqtc73ck13qg` | `dep-dbivuarbc2fs73ctmi40` | `00e2900d8deb6ead82fabdcb2485c93ebb25a9ff` | On Commit | Off |
 
-The frontend root returned HTTP 200. The anonymous API `/ready` returned HTTP
-200 with `demo_mode=true`, Qdrant ready, and all 27 synthetic fixture records
-indexed. The live OpenAPI document reports version `1.0.0`; its
-`TriageResponse` still exposes the v1 `grounded` and `grounding_score` fields,
-and has no `policy_status` field. No live triage POST was sent during this
-recheck.
+Render's read-only control plane confirmed the exact baseline deploys and
+settings in the table. Both deploys are live on the v1 SHA; Auto Deploy is On
+Commit, and PR previews are Off. The API remains on the Free plan and still
+builds with `sh scripts/install-cpu-deps.sh`.
 
-PR #121 is still open at `ce3f00b7b3b0dce4cc895db951c7a4c2d77d05e6`. Both
-latest exact-head CI runs passed all five jobs. This confirms that the current
-demo is reachable and healthy on v1, while the proposed v2 contract is not in
-Production. Do not merge or deploy the v2 candidate until the owner approves
-the coordinated release and rollback sequence below.
+Anonymous checks on November 22 returned HTTP 200 from the frontend root and
+API `/ready`; readiness reported `status=ok`, `qdrant=ok`, and `demo_mode=true`.
+The first readiness request timed out at 15 seconds; the following request
+completed in 20.13 seconds, consistent with a free-service cold start. The
+OpenAPI document still advertises v1.0.0 and exposes the legacy `grounded` and
+`grounding_score` response fields, with no `policy_status`.
+
+One synthetic public triage request also completed on v1: intent
+`delivery_issue`, medium urgency, `ask_for_order_id`, three retrieved cases,
+seven trace nodes, mock provider, and no degraded mode. Its response included
+`grounding_score=0.86`. This confirms the guest workflow is reachable, while
+also demonstrating why the v2 policy boundary must replace the unsupported
+legacy grounding claim before this demo is presented as policy-verified.
+
+At the time of this recheck PR #121 was open at head `b6d383c`; the
+documentation-only evidence refresh must pass checks on its own exact head.
+The candidate frontend explicitly explains a possible 60-second backend
+wake-up, provides only a user-triggered retry, and does not automatically replay
+the triage POST. Production still serves v1; the candidate v2 contract is not
+live. Do not merge until Auto Deploy is disabled for both services and no
+deployment is queued or building, then follow the coordinated sequence and
+rollback steps below.
 
 ## Consumer inventory and migration contract
 
