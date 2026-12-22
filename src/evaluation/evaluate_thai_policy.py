@@ -56,7 +56,12 @@ def load_dataset(path: Path = DATASET_PATH) -> tuple[list[PolicyRecord], list[Po
         )
         for item in raw["cases"]
     ]
-    if not records or not queries or len({r.id for r in records}) != len(records):
+    if (
+        not records
+        or not queries
+        or len({record.id for record in records}) != len(records)
+        or len({query.id for query in queries}) != len(queries)
+    ):
         raise ValueError("Thai evaluation dataset must contain unique records and cases")
     return records, queries
 

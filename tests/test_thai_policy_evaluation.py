@@ -1,8 +1,10 @@
+import json
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
-from src.evaluation.evaluate_thai_policy import evaluate, load_dataset, retrieve
+from src.evaluation.evaluate_thai_policy import DATASET_PATH, evaluate, load_dataset, retrieve
 
 
 def test_thai_policy_slice_has_positive_negative_and_injection_denominators() -> None:
@@ -60,3 +62,13 @@ def test_missing_evidence_abstains() -> None:
     records, queries = load_dataset()
     query = next(item for item in queries if item.id == "q-no-evidence")
     assert retrieve(query, records) == []
+
+
+def test_duplicate_case_ids_are_rejected(tmp_path: Path) -> None:
+    fixture = json.loads(DATASET_PATH.read_text(encoding="utf-8"))
+    fixture["cases"].append(fixture["cases"][0])
+    dataset_path = tmp_path / "duplicate-cases.json"
+    dataset_path.write_text(json.dumps(fixture), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="unique records and cases"):
+        evaluate(dataset_path)
