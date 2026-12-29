@@ -1,16 +1,34 @@
 # Deployment
 
-> **Historical deployment record:** the existing Render deployment predates the local API 2.0
-> policy-review change documented in ADR 0005. This repository change has not been deployed; the
-> live endpoint may still return the older grounding/citation contract. Verify the live contract
-> independently before relying on it.
+## Render release snapshot
 
-## Render snapshot — verified October 25, 2026 ICT
+Deployed December 27 and verified December 29, 2026. PR [#121](https://github.com/Praciller/customer-support-rag-triage-agent/pull/121) merged to `main` at `bf9a8942cb05f892661d11256b5b8c5b068f34a0` on December 27, 2026 at 17:50:52 ICT (10:50:52 UTC). Render then received two owner-triggered manual deployments from that same commit. Both services were live at the read-only verification on December 29. Their Auto Deploy setting remains **off** by owner decision.
+
+| Service | Public URL | Render deployment | Source SHA | Trigger | Verified status |
+| --- | --- | --- | --- | --- | --- |
+| Frontend | [customer-support-rag-triage-agent.onrender.com](https://customer-support-rag-triage-agent.onrender.com/) | `dep-dcoet7t6e07s73ajjucg` | `bf9a8942cb05f892661d11256b5b8c5b068f34a0` | Manual, started 17:55:27 ICT | Live |
+| API | [customer-support-rag-triage-api.onrender.com](https://customer-support-rag-triage-api.onrender.com/) | `dep-dcoetutckfvc738gk990` | `bf9a8942cb05f892661d11256b5b8c5b068f34a0` | Manual, started 17:56:59 ICT | Live |
+
+The API reports version **2.0.0**. Both `POST /triage` and `POST /answer` require the `X-ResolveOps-API-Version: 2` request header at runtime. Missing or unsupported versions receive HTTP 426 before the workflow runs. OpenAPI currently marks this header parameter as optional because the handler accepts a missing value before the application version gate rejects it. The public [`/openapi.json`](https://customer-support-rag-triage-api.onrender.com/openapi.json) lists HTTP 426 for both routes. The v2 contract keeps similar-case retrieval separate from approved policy; this demo has no approved policy source, so proposals are withheld and routed to human review.
+
+### Read-only production evidence
+
+On December 29, 2026, bounded public GET checks returned HTTP 200 for the frontend root and API `/health`, `/ready`, `/openapi.json`, `/eval/results`, `/dataset-info`, and `/provider-health`. Readiness reported `status=ok` and demo mode. The dataset endpoint reported 27 synthetic Banking77-derived demo records and an available index. Provider health reported mock generation, ONNX embeddings, an in-memory Qdrant index, external inference disabled, and public ingestion disabled. No production POST, ingestion, or external provider request was made for this documentation review. Runtime version rejection is established by the release source and API tests; this review did not send a production POST.
+
+The served [`/eval/results`](https://customer-support-rag-triage-api.onrender.com/eval/results) response was compared with `reports/evaluation/results.json` and matched the report's evaluation mode, dataset, retrieval, classification, policy-review, runtime-workflow, mock-mode, and recommendation fields. It is a deterministic report generated at `2026-11-14T19:50:27.40255+07:00`, not a new hosted evaluation. It covers 8 synthetic tickets and a 27-record corpus. Retrieval scores are Precision@5 **0.375**, Recall@5 **0.625**, MRR **0.771**, and nDCG@5 **0.611**. Intent accuracy and macro F1 are **1.0**; urgency accuracy is **1.0** on the same small fixture. Policy counters are structural routing checks: no approved policy 8/8, manual-review routes 8/8, proposals withheld 10/10, verified proposals 0. They do not establish semantic policy correctness. Reported P50/P95 of 6.065/10.522 ms are local workflow measurements, not hosted latency.
+
+The deployed Qdrant index is in memory and is rebuilt from the bounded demo fixture after a restart. Cold starts can delay availability; the November 22, 2026 probe recorded an initial wait exceeding 15 seconds and a subsequent readiness response at 20.13 seconds. That observation is historical and is not a latency target or SLA. The December 29 Render check found no queued or building deployment in the returned service histories.
+
+The observed release order was frontend first (finished 17:55:53 ICT), then API (finished 17:59:18 ICT), both on the exact same source SHA. The coordinated release plan does not claim zero downtime. Since v1 clients receive 426 from the v2 API, any external consumer must support the version header before using this deployment. No complete inventory of external consumers is established by this public demo check.
+
+Verify the public deployment with read-only GETs to [`/ready`](https://customer-support-rag-triage-api.onrender.com/ready), [`/openapi.json`](https://customer-support-rag-triage-api.onrender.com/openapi.json), and [`/eval/results`](https://customer-support-rag-triage-api.onrender.com/eval/results). GitHub `main` may move beyond the pinned deployment SHA: a documentation-only merge does not trigger Render and does not require a production redeploy. A later application release remains a separate, coordinated manual deployment. The release's [PR checks](https://github.com/Praciller/customer-support-rag-triage-agent/actions/runs/51630814034) and [post-merge main CI](https://github.com/Praciller/customer-support-rag-triage-agent/actions/runs/52097480467) passed all five jobs.
+
+## Historical Render snapshot — October 25, 2026 ICT (superseded by PR #121)
 
 - **Frontend:** https://customer-support-rag-triage-agent.onrender.com/
 - **API:** https://customer-support-rag-triage-api.onrender.com/ready
 - **Evaluation:** https://customer-support-rag-triage-api.onrender.com/eval/results
-- **Source:** protected GitHub `main` SHA `a45a9abaae2881bbf14133f981c317206fa7e65c` ([5/5 post-merge CI](https://github.com/Praciller/customer-support-rag-triage-agent/actions/runs/40120551076)).
+- **Historical source:** GitHub `main` SHA `a45a9abaae2881bbf14133f981c317206fa7e65c` ([5/5 post-merge CI](https://github.com/Praciller/customer-support-rag-triage-agent/actions/runs/40120551076)). This is not the current Render revision.
 - **Deployment:** existing Render free API, `EMBEDDING_PROVIDER=onnx`, `QDRANT_MODE=memory`, synthetic/demo mock routing, public ingestion disabled; 27/27 indexed, seven-stage grounded synthetic triage and anonymous ingestion HTTP 403 verified live.
 - **Evaluation:** the API serves the committed eight-case synthetic ONNX report generated on October 24, 2026. Scores do **not** measure real-customer accuracy or live Render latency.
 
@@ -54,9 +72,10 @@ For a **repeatable pinned-ONNX image smoke**, run
 after starting the container; CI also builds the exact reviewed Docker bundle and
 runs the real ONNX 27-record / seven-node synthetic smoke with blocking installed-image vulnerability audits. This does **not** authorize deployment to Hugging Face. Older FastEmbed-specific evidence remains [historical](local-fastembed-smoke-20261024.md).
 
-The existing Docker Space runs on `cpu-basic`. No secret is required for demo mode. A deployment is
-only considered verified after the live UI loads, `/ready` returns 200, and a live deterministic
-triage request returns seven trace nodes.
+The existing Docker Space runs on `cpu-basic`. No secret is required for demo mode. An HF Space
+deployment was only considered verified after the live UI loaded, `/ready` returned 200, and a live
+deterministic triage request returned seven trace nodes. Those historical HF checks are separate
+from the current Render v2 verification above.
 
 ### Historical Hugging Face verification — September 5, 2026
 
@@ -146,7 +165,7 @@ policies, or a hardened multi-tenant production deployment.
 Run `docker compose config --quiet` before building to validate Compose syntax.
 
 
-## 2026-10-24 pinned-ONNX production image (deployed on Render, not on Hugging Face)
+## Pinned-ONNX image lineage — October 24, 2026 (retained by the current Render runtime)
 
 The verified GitHub and Render release removes FastEmbed from both production Docker
 recipes and uses the **same Qdrant BGE-small quantized ONNX model**, pinned
