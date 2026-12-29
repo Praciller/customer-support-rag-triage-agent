@@ -4,15 +4,15 @@ A typed, inspectable support-triage workflow that classifies intent and urgency,
 
 ## Recruiter snapshot
 
-**Signal:** Policy-aware triage boundaries with inspectable traces and explicit human review.
+Customer support triage often needs context without granting that context authority to take an action. This project turns a support message into a typed, inspectable workflow: classify intent and urgency, retrieve similar cases, check any proposed action against approved policy, and route unresolved cases to a person.
 
-[Repository](https://github.com/Praciller/customer-support-rag-triage-agent) · [Existing live demo (pre-v2)](https://customer-support-rag-triage-agent.onrender.com/) · [Dream Logs case study](https://dreamlogsdata.com/en/projects/customer-support-rag-triage-agent)
+[Repository](https://github.com/Praciller/customer-support-rag-triage-agent) · [Live Render demo](https://customer-support-rag-triage-agent.onrender.com/) · [API docs](https://customer-support-rag-triage-api.onrender.com/docs) · [OpenAPI](https://customer-support-rag-triage-api.onrender.com/openapi.json) · [Dream Logs case study](https://dreamlogsdata.com/en/projects/customer-support-rag-triage-agent)
 
-**What this demonstrates:** typed workflow orchestration · similar-case retrieval kept separate from policy · deterministic checks with a human-review boundary.
+**Try it:** the public demo uses synthetic Banking77-derived examples and deterministic mock response generation. The default deployment has no approved policy source, so it withholds proposed actions and routes to human review. Retrieved similar cases provide context; they never authorize an action.
 
-**Boundary:** the existing Render deployment has not been updated to this change. This local source uses 27 synthetic records, pinned ONNX embeddings, deterministic mock generation, and no approved policy source. It is for portfolio review—not real customer support or production-quality inference. The older Hugging Face Space is a separate legacy build.
+**Evidence and limits:** on December 29, 2026, read-only checks confirmed the Render API readiness, API v2 OpenAPI document, and served evaluation artifact. The release source and CI establish the typed seven-node workflow and version-gate behavior. No production triage request was sent for this documentation review. The demo is not evidence of real-customer accuracy, policy correctness, real-model quality, or hosted latency. The older Hugging Face Space is a separate legacy build and did not receive this Render v2 release.
 
-The live link is the previous deployment and does not show the current API v2 behavior. This local source has not been deployed.
+The verified Render release snapshot is PR [#121](https://github.com/Praciller/customer-support-rag-triage-agent/pull/121), deployed from SHA `bf9a8942cb05f892661d11256b5b8c5b068f34a0` on December 27, 2026. At the December 29 verification, both Render services used manual deployments with Auto Deploy off. A later documentation-only merge can advance GitHub `main` without changing this pinned deployment. See the [deployment snapshot](docs/deployment.md#render-release-snapshot) and [release CI](https://github.com/Praciller/customer-support-rag-triage-agent/actions/runs/52097480467).
 
 ## Evidence-backed outcomes
 
@@ -71,7 +71,7 @@ Each successful node records duration, bounded input/output summaries, component
 
 ## Deterministic evaluation
 
-The checked-in evaluation artifact was regenerated on November 14, 2026 with pinned ONNX `BAAI/bge-small-en-v1.5`, deterministic mock generation, 27 indexed demo cases, and 8 labeled synthetic evaluation tickets. It describes this source tree; it has not been deployed. Measured local latency is **not** a Render-hosted latency benchmark.
+The checked-in evaluation artifact was generated on November 14, 2026 with pinned ONNX `BAAI/bge-small-en-v1.5`, deterministic mock generation, 27 demo cases, and 8 labeled synthetic evaluation tickets. A read-only check on December 29, 2026 confirmed that the public [`/eval/results`](https://customer-support-rag-triage-api.onrender.com/eval/results) response matches the committed report fields. This served artifact is a deterministic snapshot, not a fresh hosted evaluation. Measured local latency is **not** a Render-hosted latency benchmark.
 
 | Metric | Result |
 | --- | ---: |
@@ -88,7 +88,7 @@ The checked-in evaluation artifact was regenerated on November 14, 2026 with pin
 
 Recall and nDCG use the three known relevant fixture records per intent. Policy review results are structural counts only: they measure withheld proposals and manual-review routing. They do not prove semantic entailment or policy correctness. See the [generated summary](reports/evaluation/summary.md) and [methodology](docs/evaluation.md).
 
-The public response contract is version 2.0 for both `POST /triage` and the compatibility-named `POST /answer`. Clients send `X-ResolveOps-API-Version: 2`. Missing or unsupported versions receive HTTP 426 before the workflow runs. It removes `grounded`, grounding/confidence scores, and evidence/citation integrity claims. It adds `policy_status`, per-proposal `proposal_checks`, `verified_proposals`, and separately typed similar-case references. Clients built for the previous response schema must be updated. This change has not been deployed. Follow the [coordinated release and rollback plan](docs/api-v2-release-plan.md).
+The public response contract is version 2.0 for both `POST /triage` and the compatibility-named `POST /answer`. Clients must send `X-ResolveOps-API-Version: 2`; missing or unsupported versions receive HTTP 426 before the workflow runs. OpenAPI lists this header as optional because the handler-level parameter accepts a missing value before the application version gate rejects it with 426. Version 2 removes `grounded`, grounding/confidence scores, and evidence/citation integrity claims. It adds `policy_status`, per-proposal `proposal_checks`, `verified_proposals`, and separately typed similar-case references. Clients built for the previous response schema must be updated. See the [coordinated release and rollback plan](docs/api-v2-release-plan.md).
 
 ## Local quickstart
 
@@ -150,7 +150,7 @@ npm run build-storybook
 npm run test:e2e
 ```
 
-CI builds Storybook and runs the Chromium browser and accessibility suites. The verified public demo is hosted on **Render** at GitHub SHA `a45a9abaae2881bbf14133f981c317206fa7e65c` ([post-merge 5/5 CI](https://github.com/Praciller/customer-support-rag-triage-agent/actions/runs/40120551076)); it serves a bounded zero-key fixture, not production support quality. The separate Hugging Face Space is still on legacy revision `a2661562ff1a2a7b7f15e4b9145cb007c98444a5` and is **not** the current recommended demo.
+CI builds Storybook and runs the Chromium browser and accessibility suites. The current Render deployment snapshot is `bf9a8942cb05f892661d11256b5b8c5b068f34a0`, released through [PR #121](https://github.com/Praciller/customer-support-rag-triage-agent/pull/121). The [post-merge main CI run](https://github.com/Praciller/customer-support-rag-triage-agent/actions/runs/52097480467) passed all five jobs. The public demo serves a bounded synthetic fixture, not production support quality. The separate Hugging Face Space remains on legacy revision `a2661562ff1a2a7b7f15e4b9145cb007c98444a5` and is **not** the current recommended demo.
 
 Reproduce the checked-in evaluation from the repository root:
 
