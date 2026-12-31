@@ -30,9 +30,8 @@ ENV PATH="/home/user/.local/bin:$PATH" \
     TOKENIZERS_PARALLELISM=false
 
 WORKDIR /home/user/app
-COPY --chown=user:user requirements.production.txt ./
-RUN python -m pip install --upgrade pip \
-    && python -m pip install -r requirements.production.txt
+COPY --chown=user:user requirements.production.lock ./
+RUN python -m pip install --require-hashes -r requirements.production.lock
 
 COPY --chown=user:user . .
 COPY --from=frontend --chown=user:user /frontend/dist frontend/dist

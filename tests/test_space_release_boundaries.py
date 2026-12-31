@@ -35,7 +35,7 @@ def test_public_space_build_keeps_demo_and_admin_boundary(dockerfile: str) -> No
     }, "Review any change to public Space security or embedding defaults separately"
     assert re.search(r"(?m)^RUN useradd\b.*\buser\b", content)
     assert re.search(r"(?m)^USER user\s*$", content)
-    assert "requirements.production.txt" in content
+    assert "--require-hashes -r requirements.production.lock" in content
 
 
 def test_ci_hashing_smoke_is_not_misrepresented_as_space_onnx() -> None:

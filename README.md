@@ -95,7 +95,7 @@ The public response contract is version 2.0 for both `POST /triage` and the comp
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python -m pip install --require-hashes -r requirements.dev.lock --extra-index-url https://download.pytorch.org/whl/cpu
 Copy-Item .env.example .env
 uvicorn src.api.main:app --reload --port 8000
 ```

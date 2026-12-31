@@ -1,6 +1,9 @@
 #!/bin/sh
 set -eu
 
-python -m pip install --upgrade pip
-python -m pip install torch==2.9.0 --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -r requirements.txt
+# The production lock comes first, so CI runs the exact packages Docker installs.
+python -m pip install --require-hashes -r requirements.production.lock
+# Adds test tools and optional local embeddings on CPU-only Torch.
+python -m pip install --require-hashes -r requirements.dev.lock \
+    --extra-index-url https://download.pytorch.org/whl/cpu
+python -m pip check

@@ -26,7 +26,7 @@ waiver was applied.
 
 ```sh
 python -m pip install pip-audit==2.10.1
-python -m pip_audit --strict --requirement requirements.production.txt --progress-spinner off
+python -m pip_audit --strict --requirement requirements.production.lock --progress-spinner off
 python -m pytest tests/test_onnx_bge.py tests/test_space_release_boundaries.py
 # Opt-in only: separately install legacy fastembed to compare, never in production:
 python scripts/verify_onnx_equivalence.py

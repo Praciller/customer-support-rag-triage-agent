@@ -123,7 +123,7 @@ pull requests used `deploy/huggingface/Dockerfile.bundle` plus an `app.tar.gz` g
 reviewed GitHub squash commits. A reproducible bundle after committing is:
 
 ```powershell
-git archive --format=tar.gz --output=app.tar.gz HEAD src frontend prompts data/demo data/eval reports/evaluation requirements.production.txt
+git archive --format=tar.gz --output=app.tar.gz HEAD src frontend prompts data/demo data/eval reports/evaluation requirements.production.txt requirements.production.lock
 ```
 
 Upload `app.tar.gz` with `deploy/huggingface/Dockerfile.bundle` renamed to `Dockerfile`, or clone the

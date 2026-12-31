@@ -30,8 +30,7 @@ ENV PATH="/home/user/.local/bin:$PATH" \
 WORKDIR /home/user/app
 ADD --chown=user:user app.tar.gz /home/user/app
 USER user
-RUN python -m pip install --upgrade pip \
-    && python -m pip install -r requirements.production.txt
+RUN python -m pip install --require-hashes -r requirements.production.lock
 
 COPY --from=frontend --chown=user:user /context/frontend/dist frontend/dist
 

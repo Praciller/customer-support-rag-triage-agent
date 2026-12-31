@@ -81,7 +81,14 @@ must review the result before taking action.
 
 ## Dependency audit and release evidence
 
-CI blocks on `pip-audit==2.10.1 --strict` for `requirements.production.txt`,
+CI, the Docker images, and the native Render build install Python packages with
+`pip --require-hashes` from `requirements.production.lock`, so they get the same versions and files.
+`requirements.dev.lock` adds test tools on top of the same pins. After editing a `requirements*.txt`
+file, run `sh scripts/lock-deps.sh` and commit both locks. Security fixes no longer arrive on their
+own: run it with `--upgrade` to take newer releases.
+
+CI blocks on `pip-audit==2.10.1 --strict` for `requirements.production.lock` and
+`requirements.production.txt`,
 a separate strict audit of the installed packages in the ONNX Docker release
 image, and frontend `npm audit --audit-level=low`. The ONNX image check verifies
 that FastEmbed and Pillow are absent. These results apply to the resolved

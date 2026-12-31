@@ -2,8 +2,7 @@
 set -eu
 
 # Native Render ONNX runtime. Development/optional embedding packages stay in CI.
-python -m pip install --upgrade pip
-python -m pip install -r requirements.production.txt
+python -m pip install --require-hashes -r requirements.production.lock
 python -m pip check
 # Names and versions only, without installation URLs or environment values.
 python -m pip list --format=json
