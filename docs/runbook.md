@@ -21,7 +21,7 @@ Qdrant target is writable/reachable, and `QDRANT_VECTOR_SIZE` matches the embedd
 
 ### Free host exits while loading embeddings
 
-Confirm `EMBEDDING_PROVIDER=fastembed`, `EMBEDDING_BATCH_SIZE=8`, CPU-only requirements, and the
+Confirm `EMBEDDING_PROVIDER=onnx`, `EMBEDDING_BATCH_SIZE=8`, CPU-only requirements, and the
 27-record fixture. A 512 MB host may still be insufficient; use a larger genuinely free CPU tier or
 keep the demo local rather than enabling billing.
 
