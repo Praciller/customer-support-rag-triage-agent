@@ -1,6 +1,7 @@
 import json
 import re
 import time
+import uuid
 from collections.abc import Callable, Collection
 from pathlib import Path
 from typing import Any
@@ -63,6 +64,7 @@ class TriageWorkflow:
     def run(self, message: str, top_k: int) -> dict[str, Any]:
         started = self.clock()
         initial: TriageState = {
+            "request_id": uuid.uuid4().hex,
             "message": message,
             "top_k": top_k,
             "trace": [],
@@ -77,6 +79,7 @@ class TriageWorkflow:
             "degraded_mode": False,
         }
         result = dict(self.graph.invoke(initial))
+        result.pop("request_id", None)
         result["total_latency_ms"] = round((self.clock() - started) * 1000, 2)
         return result
 
@@ -120,6 +123,7 @@ class TriageWorkflow:
             "classify_intent",
             workflow_instructions=self._prompt("classify_intent"),
             user_ticket=state["normalized_message"],
+            request_id=state["request_id"],
         )
         payload = self._json(response.text)
         intent = payload.get("intent", "other")
@@ -146,6 +150,7 @@ class TriageWorkflow:
             "detect_urgency",
             workflow_instructions=self._prompt("detect_urgency"),
             user_ticket=state["normalized_message"],
+            request_id=state["request_id"],
         )
         payload = self._json(response.text)
         urgency = payload.get("urgency", "medium")
@@ -226,6 +231,7 @@ class TriageWorkflow:
                 urgency=state["urgency"],
             ),
             user_ticket=state["normalized_message"],
+            request_id=state["request_id"],
         )
         payload = self._json(response.text)
         raw_proposals = payload.get("proposals")
@@ -354,6 +360,7 @@ class TriageWorkflow:
         task: str,
         workflow_instructions: str,
         user_ticket: str,
+        request_id: str,
         evidence: tuple[RetrievedEvidence, ...] = (),
         candidate_response: str = "",
     ):
@@ -368,6 +375,7 @@ class TriageWorkflow:
                 candidate_response=candidate_response,
                 temperature=self.temperature,
                 max_output_tokens=self.max_output_tokens,
+                request_id=request_id,
             ),
             preferred_provider=provider,
         )

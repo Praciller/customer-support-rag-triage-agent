@@ -35,6 +35,19 @@ Check `/ready`, `VITE_API_URL`, and `CORS_ORIGINS`. Same-container production us
 Run `python -m src.evaluation.evaluate_triage` with demo/mock mode, then confirm
 `reports/evaluation/results.json` exists and `EVAL_OUTPUT_PATH` points to it.
 
+### Triage responses are degraded
+
+Each failed provider attempt writes one warning to the API log:
+
+```text
+llm_provider_error provider=external error_class=ReadTimeout attempt=1 duration_ms=30001.2 request_id=<id>
+```
+
+`request_id` is generated per triage run and is the same for all of its provider calls. It is not
+returned to the client. The line leaves out the exception message on purpose, because that text can
+contain the ticket, prompt, endpoint URL, or key. Do not put a credential in `EXTERNAL_LLM_URL`:
+the HTTP client logs that URL if its own logger is set to INFO.
+
 ### Rate limited
 
 Respect `Retry-After`. Limits reset in memory and are lost on restart. Do not raise public limits

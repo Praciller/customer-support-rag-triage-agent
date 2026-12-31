@@ -1,10 +1,13 @@
 import hashlib
 import json
+import logging
 import time
 from collections.abc import Callable
 
 from src.llm.base import LLMProvider, LLMRequest, ProviderResponse
 from src.llm.cache import SQLiteLLMCache
+
+logger = logging.getLogger(__name__)
 
 SAFE_FALLBACK_RESPONSE = (
     "I could not generate a reliable response right now. "
@@ -61,8 +64,8 @@ class ProviderRouter:
                 )
 
             for attempt in range(self.max_retries + 1):
+                started = time.perf_counter()
                 try:
-                    started = time.perf_counter()
                     response = provider.generate(provider_request)
                     latency_ms = (time.perf_counter() - started) * 1000
                     result = ProviderResponse(
@@ -79,7 +82,18 @@ class ProviderRouter:
                         {"text": result.text, "provider": result.provider, "model": result.model},
                     )
                     return result
-                except Exception:
+                except Exception as error:
+                    # Metadata only. Provider exception text can echo the ticket, prompt,
+                    # endpoint URL or key, so never log str(error) or a traceback.
+                    logger.warning(
+                        "llm_provider_error provider=%s error_class=%s attempt=%d "
+                        "duration_ms=%.1f request_id=%s",
+                        provider_name,
+                        type(error).__name__,
+                        attempt + 1,
+                        (time.perf_counter() - started) * 1000,
+                        request.request_id,
+                    )
                     if attempt < self.max_retries:
                         self.sleep(self.backoff_seconds * (2**attempt))
 
