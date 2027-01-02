@@ -19,11 +19,13 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: requirements*.lock
       - run: docker compose config --quiet
       - run: sh scripts/install-cpu-deps.sh
       - name: Block ALL Python production dependency advisories (zero exceptions)
         run: |
           python -m pip install pip-audit==2.10.1
+          python -m pip_audit --strict --requirement requirements.production.lock --progress-spinner off
           python -m pip_audit --strict --requirement requirements.production.txt --progress-spinner off
       - run: ruff check src tests
       - run: ruff format --check src tests
@@ -75,12 +77,11 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: requirements.production.txt
+          cache-dependency-path: requirements.production.lock
       - name: Install backend runtime
         working-directory: .
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements.production.txt
+          python -m pip install --require-hashes -r requirements.production.lock
       - uses: actions/setup-node@v6
         with:
           node-version: "24"

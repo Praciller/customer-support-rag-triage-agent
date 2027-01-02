@@ -75,7 +75,8 @@ or CI.
 - Docker Compose: React dev server, FastAPI, and Qdrant server.
 - Canonical CPU container (`Dockerfile.hf` and the Hugging Face release bundle): built React assets
   served by FastAPI, embedded local Qdrant, SQLite cache, and pinned ONNX embeddings on one
-  application port. The older `deploy/huggingface/Dockerfile` remains a legacy FastEmbed recipe.
+  application port. The older `deploy/huggingface/Dockerfile` is not used by CI or
+  the release workflow; it uses the same ONNX provider because FastEmbed is no longer supported.
 - Test/CI: in-memory Qdrant and deterministic hashing embeddings for bounded checks.
 - Optional external GenAI: a separately controlled server-side endpoint behind the neutral
   adapter; not used by the default demo or checked-in deterministic evaluation.

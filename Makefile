@@ -3,7 +3,7 @@
 DEMO_ENV = DEMO_MODE=true MOCK_LLM_MODE=true QDRANT_MODE=memory EMBEDDING_PROVIDER=hashing RETRIEVAL_MIN_SCORE=0 LLM_CACHE_ENABLED=false
 
 setup:
-	python -m pip install -r requirements.txt
+	sh scripts/install-cpu-deps.sh
 
 lint:
 	ruff check src tests

@@ -4,6 +4,7 @@ from src.evidence import RetrievedEvidence
 
 
 class TriageState(TypedDict, total=False):
+    request_id: str
     message: str
     normalized_message: str
     top_k: int

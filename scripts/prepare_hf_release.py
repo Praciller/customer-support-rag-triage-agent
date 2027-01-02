@@ -18,7 +18,7 @@ from pathlib import Path
 SPACE_ID = "Pracill/customer-support-rag-triage-agent"
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = ("src/", "frontend/", "prompts/", "data/demo/", "data/eval/", "reports/evaluation/")
-EXACT = {"requirements.production.txt"}
+EXACT = {"requirements.production.txt", "requirements.production.lock"}
 OBSOLETE = {"prompts/grounding_check.md"}
 DOCKERFILE = ROOT / "deploy/huggingface/Dockerfile.bundle"
 README = """---
@@ -68,7 +68,7 @@ def tracked_sources() -> list[Path]:
         ):
             raise ValueError(f"Unsafe or missing tracked release input: {name}")
         selected.append(Path(name))
-    if len(selected) < 25 or Path("requirements.production.txt") not in selected:
+    if len(selected) < 25 or not {Path(name) for name in EXACT} <= set(selected):
         raise ValueError("Missing required production source tree")
     return sorted(selected, key=lambda p: p.as_posix())
 

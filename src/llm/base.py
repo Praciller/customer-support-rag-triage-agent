@@ -14,6 +14,8 @@ class LLMRequest:
     candidate_response: str = ""
     temperature: float = 0.2
     max_output_tokens: int = 512
+    # Correlates log lines only: not sent to providers and not part of the cache key.
+    request_id: str = "unknown"
 
     def with_model(self, model: str) -> "LLMRequest":
         return replace(self, model=model)

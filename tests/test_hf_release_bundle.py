@@ -27,6 +27,7 @@ def test_bundle_deterministic_and_allowlisted(tmp_path):
         names = archive.getnames()
         assert len(names) == one["source_file_count"]
         assert "requirements.production.txt" in names
+        assert "requirements.production.lock" in names
         assert "src/retrieval/onnx_bge.py" in names
         assert "frontend/package.json" in names
         assert "data/demo/support_cases.json" in names

@@ -1,1 +1,4 @@
 scripts/install-render-deps.sh text eol=lf
+scripts/install-cpu-deps.sh text eol=lf
+scripts/lock-deps.sh text eol=lf
+requirements*.lock text eol=lf
